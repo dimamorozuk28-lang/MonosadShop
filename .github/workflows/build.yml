@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+      - run: cmake -S . -B build
+      - run: cmake --build build --config Release
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - run: |
+          mkdir dist
+          copy build\Release\MonosadShop.exe dist
+          windeployqt --release dist\MonosadShop.exe
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonosadShop-Windows
+          path: dist
